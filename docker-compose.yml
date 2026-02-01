@@ -1,0 +1,27 @@
+version: '3.8' 
+ 
+services: 
+  postgres: 
+    image: pgvector/pgvector:pg16 
+    environment: 
+      POSTGRES_DB: legalrag 
+      POSTGRES_USER: legalrag_user 
+      POSTGRES_PASSWORD: legalrag_password 
+    ports: 
+      - "5432:5432" 
+    volumes: 
+      - postgres_data:/var/lib/postgresql/data 
+ 
+  api: 
+    build: . 
+    ports: 
+      - "8000:8000" 
+    environment: 
+      - POSTGRES_HOST=postgres 
+    depends_on: 
+      - postgres 
+    volumes: 
+      - .:/app 
+ 
+volumes: 
+  postgres_data: 

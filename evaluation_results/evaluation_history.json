@@ -1,0 +1,20 @@
+{
+  "runs": [
+    {
+      "run_id": "run_20260129_210000_9102e832",
+      "timestamp": "2026-01-29T21:00:00.234783",
+      "config": {
+        "llm_provider": "ollama",
+        "llm_model": "llama3.1:8b",
+        "retrieval_alpha": 0.5,
+        "retrieval_top_k": 5,
+        "enable_reranking": false,
+        "temperature": 0.3,
+        "prompt_version": "v2_direct_prompt"
+      },
+      "success_rate": "28.6%",
+      "avg_confidence": 0.453,
+      "notes": "New direct prompt - reduced hedging, more confident answers"
+    }
+  ]
+}

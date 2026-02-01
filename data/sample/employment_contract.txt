@@ -1,0 +1,38 @@
+This is a sample legal document for testing the LegalRAG ingestion pipeline.
+
+EMPLOYMENT AGREEMENT
+
+This Employment Agreement ("Agreement") is entered into as of January 1, 2024 ("Effective Date"), 
+by and between Tech Corporation ("Company") and John Smith ("Employee").
+
+1. POSITION AND DUTIES
+   Employee shall serve as Software Engineer and shall have such duties and responsibilities 
+   as are customarily associated with such position.
+
+2. COMPENSATION
+   2.1 Base Salary: Employee shall receive an annual base salary of $120,000, payable in 
+   accordance with the Company's standard payroll practices.
+   
+   2.2 Benefits: Employee shall be eligible to participate in all employee benefit plans 
+   maintained by the Company.
+
+3. TERMINATION
+   3.1 Notice Period: Either party may terminate this Agreement upon thirty (30) days 
+   written notice to the other party.
+   
+   3.2 Severance: Upon termination without cause, Employee shall receive severance pay 
+   equal to two (2) months of base salary.
+
+4. CONFIDENTIALITY
+   Employee agrees to maintain the confidentiality of all proprietary information of the 
+   Company during and after the term of employment.
+
+5. GOVERNING LAW
+   This Agreement shall be governed by and construed in accordance with the laws of the 
+   State of California.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.
+
+Company: Tech Corporation
+Employee: John Smith
+Date: January 1, 2024
