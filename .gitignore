@@ -26,6 +26,17 @@ data/raw/*
 data/processed/* 
 data/embeddings/* 
 !data/sample/.gitkeep 
+
+# Model files and caches (large files)
+data/.cache/
+*.safetensors
+*.bin
+*.pt
+*.onnx
+*.msgpack
+*.h5
+model_cache/
+transformers_cache/
  
 # Logs 
 *.log 
@@ -42,4 +53,4 @@ htmlcov/
  
 # OS 
 .DS_Store 
-Thumbs.db 
+Thumbs.db

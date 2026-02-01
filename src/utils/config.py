@@ -31,7 +31,13 @@ class Settings(BaseSettings):
     gemini_model: str = Field(default="gemini-2.5-flash", alias="GEMINI_MODEL")
     ollama_host: str = Field(default="http://localhost:11434", alias="OLLAMA_HOST")
     ollama_model: str = Field(default="llama3.2", alias="OLLAMA_MODEL")
-    default_llm_provider: str = Field(default="gemini", alias="DEFAULT_LLM_PROVIDER")
+    
+    # Provider Selection and Fallback
+    default_llm_provider: str = Field(default="ollama", alias="DEFAULT_LLM_PROVIDER")
+    fallback_providers: list[str] = Field(default=["gemini", "openai"], alias="FALLBACK_PROVIDERS")
+    enable_provider_fallback: bool = Field(default=True, alias="ENABLE_PROVIDER_FALLBACK")
+    llm_timeout_seconds: int = Field(default=120, alias="LLM_TIMEOUT_SECONDS")  # Reduced from 300s
+    enable_streaming: bool = Field(default=False, alias="ENABLE_STREAMING")
     
     # Embedding Configuration
     embedding_model: str = Field(

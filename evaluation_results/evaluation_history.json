@@ -15,6 +15,38 @@
       "success_rate": "28.6%",
       "avg_confidence": 0.453,
       "notes": "New direct prompt - reduced hedging, more confident answers"
+    },
+    {
+      "run_id": "run_20260201_123055_7f7b800c",
+      "timestamp": "2026-02-01T12:30:55.732586",
+      "config": {
+        "llm_provider": "ollama",
+        "llm_model": "llama3.1:8b",
+        "retrieval_alpha": 0.5,
+        "retrieval_top_k": 5,
+        "enable_reranking": false,
+        "temperature": 0.3,
+        "prompt_version": "confidence_v2"
+      },
+      "success_rate": "85.7%",
+      "avg_confidence": 0.714,
+      "notes": "Improved confidence calculation: 40% retrieval + 40% answer quality + 20% citation quality"
+    },
+    {
+      "run_id": "run_20260201_150259_daa7826b",
+      "timestamp": "2026-02-01T15:02:59.395094",
+      "config": {
+        "llm_provider": "ollama",
+        "llm_model": "llama3.1:8b",
+        "retrieval_alpha": 0.5,
+        "retrieval_top_k": 5,
+        "enable_reranking": false,
+        "temperature": 0.3,
+        "prompt_version": "speed_optimized"
+      },
+      "success_rate": "93.3%",
+      "avg_confidence": 0.73,
+      "notes": "Provider switching + caching + optimized prompts (120s timeout, 50% smaller prompts)"
     }
   ]
 }

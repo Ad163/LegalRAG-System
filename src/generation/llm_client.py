@@ -65,6 +65,7 @@ class GeminiClient(BaseLLMClient):
         """
         self.api_key = api_key or settings.gemini_api_key
         self.model_name = model
+        self.provider = "gemini"
         
         if not self.api_key:
             raise ValueError("Gemini API key not provided")
@@ -178,6 +179,7 @@ class OllamaClient(BaseLLMClient):
         """
         self.host = host or settings.ollama_host
         self.model_name = model
+        self.provider = "ollama"
         self.client = ollama.Client(host=self.host)
         
         logger.info(f"Initialized Ollama client with model: {self.model_name} at {self.host}")
@@ -202,6 +204,11 @@ class OllamaClient(BaseLLMClient):
             
         Returns:
             LLMResponse with generated text
+            
+        Raises:
+            ConnectionError: If Ollama server is unreachable
+            TimeoutError: If generation takes too long
+            ValueError: If model response is invalid
         """
         try:
             # Build messages
@@ -216,19 +223,33 @@ class OllamaClient(BaseLLMClient):
                 "content": prompt
             })
             
-            # Generate response
-            response = self.client.chat(
-                model=self.model_name,
-                messages=messages,
-                options={
-                    "temperature": temperature,
-                    "num_predict": max_tokens,
-                    **kwargs
-                }
-            )
+            # Generate response with timeout
+            import asyncio
+            timeout = kwargs.pop('timeout', settings.llm_timeout_seconds)
+            
+            try:
+                response = await asyncio.wait_for(
+                    asyncio.to_thread(
+                        self.client.chat,
+                        model=self.model_name,
+                        messages=messages,
+                        options={
+                            "temperature": temperature,
+                            "num_predict": max_tokens,
+                            **kwargs
+                        }
+                    ),
+                    timeout=timeout
+                )
+            except asyncio.TimeoutError:
+                logger.error(f"Ollama generation timed out after {timeout}s")
+                raise TimeoutError(f"LLM generation exceeded {timeout}s timeout")
             
             # Extract response
             text = response['message']['content']
+            
+            if not text or text.strip() == "":
+                raise ValueError("Ollama returned empty response")
             
             # Extract token counts if available
             prompt_tokens = response.get('prompt_eval_count')
@@ -248,24 +269,76 @@ class OllamaClient(BaseLLMClient):
                 }
             )
             
+        except (ConnectionError, ConnectionRefusedError) as e:
+            logger.error(f"Cannot connect to Ollama server at {self.host}: {e}")
+            raise ConnectionError(
+                f"Ollama server unreachable at {self.host}. "
+                "Ensure Ollama is running: `ollama serve`"
+            )
+        except TimeoutError:
+            raise  # Re-raise timeout errors
+        except ValueError:
+            raise  # Re-raise validation errors
         except Exception as e:
             logger.error(f"Ollama generation failed: {e}")
-            raise
+            raise RuntimeError(f"LLM generation error: {str(e)}")
     
     def validate_connection(self) -> bool:
-        """Validate Ollama connection and model availability."""
+        """
+        Validate Ollama connection and model availability.
+        
+        Returns:
+            True if connection successful and model available
+            
+        Raises:
+            ConnectionError: If Ollama server is unreachable
+        """
         try:
-            # List available models
-            models = self.client.list()
-            model_names = [m['name'] for m in models.get('models', [])]
+            # Test connection by listing models
+            try:
+                models = self.client.list()
+            except (ConnectionError, ConnectionRefusedError) as e:
+                logger.error(f"Cannot connect to Ollama server at {self.host}: {e}")
+                raise ConnectionError(
+                    f"Ollama server unreachable at {self.host}. "
+                    "Start Ollama with: `ollama serve`"
+                )
+            
+            # Handle both dict and object response formats
+            if hasattr(models, 'models'):
+                model_list = models.models
+            elif isinstance(models, dict):
+                model_list = models.get('models', [])
+            else:
+                model_list = []
+            
+            # Extract model names safely
+            model_names = []
+            for m in model_list:
+                if hasattr(m, 'model'):
+                    model_names.append(m.model)
+                elif isinstance(m, dict) and 'name' in m:
+                    model_names.append(m['name'])
+                elif isinstance(m, dict) and 'model' in m:
+                    model_names.append(m['model'])
             
             # Check if our model is available
             if not any(self.model_name in name for name in model_names):
                 logger.warning(f"Model {self.model_name} not found. Available: {model_names}")
                 logger.info(f"Pulling model {self.model_name}...")
-                self.client.pull(self.model_name)
+                try:
+                    self.client.pull(self.model_name)
+                    logger.info(f"Successfully pulled {self.model_name}")
+                except Exception as e:
+                    logger.error(f"Failed to pull model {self.model_name}: {e}")
+                    raise RuntimeError(
+                        f"Model {self.model_name} not available and pull failed. "
+                        f"Try: `ollama pull {self.model_name}`"
+                    )
             
             return True
+        except ConnectionError:
+            raise  # Re-raise connection errors
         except Exception as e:
             logger.error(f"Ollama validation failed: {e}")
             return False
@@ -281,6 +354,7 @@ class OpenAIClient(BaseLLMClient):
     ):
         self.api_key = api_key or settings.openai_api_key
         self.model_name = model
+        self.provider = "openai"
         
         if not self.api_key:
             raise ValueError("OpenAI API key not provided")
@@ -305,30 +379,81 @@ class OpenAIClient(BaseLLMClient):
 
 
 class LLMClientFactory:
-    """Factory for creating LLM clients."""
+    """Factory for creating LLM clients with fallback support."""
     
     @staticmethod
     def create_client(
         provider: Optional[str] = None,
         model: Optional[str] = None,
-        api_key: Optional[str] = None
+        api_key: Optional[str] = None,
+        enable_fallback: bool = True
     ) -> BaseLLMClient:
         """
-        Create an LLM client based on provider.
+        Create an LLM client based on provider with fallback support.
         
         Args:
-            provider: Provider name ('gemini', 'openai') or None for default
+            provider: Provider name ('gemini', 'openai', 'ollama') or None for default
             model: Model name or None for default
             api_key: API key or None to use from settings
+            enable_fallback: Whether to try fallback providers on failure
             
         Returns:
             Configured LLM client
+            
+        Raises:
+            ValueError: If provider is unknown or all providers failed
         """
         provider = provider or settings.default_llm_provider
+        providers_to_try = [provider]
         
+        # Add fallback providers if enabled
+        if enable_fallback and settings.enable_provider_fallback:
+            providers_to_try.extend([
+                p for p in settings.fallback_providers 
+                if p.lower() != provider.lower()
+            ])
+        
+        last_error = None
+        for current_provider in providers_to_try:
+            try:
+                client = LLMClientFactory._create_single_client(
+                    current_provider, model, api_key
+                )
+                
+                # Validate connection
+                if client.validate_connection():
+                    if current_provider != provider:
+                        logger.warning(
+                            f"Using fallback provider '{current_provider}' "
+                            f"(primary '{provider}' unavailable)"
+                        )
+                    return client
+                else:
+                    logger.warning(f"Provider '{current_provider}' validation failed")
+                    
+            except Exception as e:
+                logger.warning(f"Provider '{current_provider}' failed: {e}")
+                last_error = e
+                continue
+        
+        # All providers failed
+        raise ValueError(
+            f"All LLM providers failed. Tried: {providers_to_try}. "
+            f"Last error: {last_error}"
+        )
+    
+    @staticmethod
+    def _create_single_client(
+        provider: str,
+        model: Optional[str] = None,
+        api_key: Optional[str] = None
+    ) -> BaseLLMClient:
+        """Create a single LLM client without fallback logic."""
         if provider.lower() == "gemini":
             model = model or settings.gemini_model
             api_key = api_key or settings.gemini_api_key
+            if not api_key:
+                raise ValueError("Gemini API key not configured")
             return GeminiClient(api_key=api_key, model=model)
         
         elif provider.lower() == "ollama":
@@ -338,6 +463,8 @@ class LLMClientFactory:
         elif provider.lower() == "openai":
             model = model or settings.openai_model
             api_key = api_key or settings.openai_api_key
+            if not api_key:
+                raise ValueError("OpenAI API key not configured")
             return OpenAIClient(api_key=api_key, model=model)
         
         else:

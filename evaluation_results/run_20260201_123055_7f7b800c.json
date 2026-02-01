@@ -1,0 +1,265 @@
+{
+  "run_id": "run_20260201_123055_7f7b800c",
+  "timestamp": "2026-02-01T12:30:55.732586",
+  "config": {
+    "llm_provider": "ollama",
+    "llm_model": "llama3.1:8b",
+    "retrieval_alpha": 0.5,
+    "retrieval_top_k": 5,
+    "enable_reranking": false,
+    "temperature": 0.3,
+    "prompt_version": "confidence_v2"
+  },
+  "summary": {
+    "total_questions": 21,
+    "high_confidence_count": 18,
+    "low_confidence_count": 3,
+    "success_rate": "85.7%",
+    "avg_confidence": 0.714,
+    "avg_retrieval_time_ms": 57.0,
+    "avg_generation_time_ms": 68157.3
+  },
+  "category_scores": {
+    "Simple Fact Extraction": {
+      "avg_confidence": 0.7315245002748952,
+      "questions": 3
+    },
+    "Multi-Document Comparison": {
+      "avg_confidence": 0.7787064982074211,
+      "questions": 3
+    },
+    "Complex Reasoning": {
+      "avg_confidence": 0.7672489640173863,
+      "questions": 3
+    },
+    "Specific Clause Extraction": {
+      "avg_confidence": 0.7119545522649178,
+      "questions": 3
+    },
+    "Liability and Risk": {
+      "avg_confidence": 0.6633606489619953,
+      "questions": 3
+    },
+    "Edge Cases": {
+      "avg_confidence": 0.7920163033223561,
+      "questions": 3
+    },
+    "Out of Scope": {
+      "avg_confidence": 0.5502740096616353,
+      "questions": 3
+    }
+  },
+  "question_results": [
+    {
+      "question": "What is the annual license fee in the software license agreement?",
+      "category": "Simple Fact Extraction",
+      "answer": "The annual license fee is $50,000 [Document 1].",
+      "confidence": 0.722641195201748,
+      "citations_count": 5,
+      "retrieval_time_ms": 313.97999999999996,
+      "generation_time_ms": 33522.41,
+      "answer_length": 47
+    },
+    {
+      "question": "How long is the warranty period for the software?",
+      "category": "Simple Fact Extraction",
+      "answer": "The warranty period for the software is 90 days from delivery [Document 1].",
+      "confidence": 0.7433437494455812,
+      "citations_count": 5,
+      "retrieval_time_ms": 48.275999999999996,
+      "generation_time_ms": 57782.556,
+      "answer_length": 75
+    },
+    {
+      "question": "What are the hourly rates for different consultant levels?",
+      "category": "Simple Fact Extraction",
+      "answer": "The hourly rates for different consultant levels are as follows:\n- Senior Consultant: $250 per hour [Document 2]\n- Consultant: $175 per hour [Document 2]\n- Data Analyst: $125 per hour [Document 2]",
+      "confidence": 0.7285885561773568,
+      "citations_count": 5,
+      "retrieval_time_ms": 71.018,
+      "generation_time_ms": 76664.263,
+      "answer_length": 196
+    },
+    {
+      "question": "Compare the termination notice periods across all three agreements. Which requires the longest notice?",
+      "category": "Multi-Document Comparison",
+      "answer": "The agreement that requires the longest notice period for termination is US-DE_service_agreement_20260201_9eeeba37 (Document 3), which states \"Either party may terminate this Agreement upon 30 days written notice\" [Document 3]. This is also consistent with Section 6.2 of US-CA_software_license_20260201_d27edad7 (Document 1).",
+      "confidence": 0.8343680358938319,
+      "citations_count": 5,
+      "retrieval_time_ms": 91.43900000000001,
+      "generation_time_ms": 73060.43699999999,
+      "answer_length": 326
+    },
+    {
+      "question": "What are the different governing law jurisdictions mentioned across the agreements?",
+      "category": "Multi-Document Comparison",
+      "answer": "The different governing law jurisdictions mentioned across the agreements are:\n\n- Delaware (mentioned in [Document 1] and [Document 4])\n- California (mentioned in [Document 2])\n- New York (mentioned in [Document 3])\n\nThese jurisdictions are specified as the governing laws for each respective agreement.",
+      "confidence": 0.8420005994146209,
+      "citations_count": 5,
+      "retrieval_time_ms": 66.988,
+      "generation_time_ms": 69830.503,
+      "answer_length": 303
+    },
+    {
+      "question": "Which agreements include provisions for injunctive relief or similar remedies?",
+      "category": "Multi-Document Comparison",
+      "answer": "The agreements that include provisions for injunctive relief are:\n\n* US-NY_nda_20260201_a76532f6 (Section 5.2) [Document 1]\n* This provision states: \"In the event of breach or threatened breach, the Disclosing Party shall be entitled to seek injunctive relief in addition to any other remedies available at law or equity.\"\n\nAdditionally, while not explicitly stating \"injunctive relief,\" US-NY_nda_20260201_a76532f6 (Section 5.1) [Document 3] mentions that breach of the agreement may cause irreparable harm for which monetary damages may be inadequate.\n\nNote: The other documents do not contain provisions related to injunctive relief or similar remedies.",
+      "confidence": 0.6597508593138103,
+      "citations_count": 5,
+      "retrieval_time_ms": 55.218,
+      "generation_time_ms": 76146.645,
+      "answer_length": 656
+    },
+    {
+      "question": "If a company wants to license software, get consulting services, and protect confidential information, which combination of agreements would they need and what would be the total initial cost?",
+      "category": "Complex Reasoning",
+      "answer": "To license software, get consulting services, and protect confidential information, a company would need to enter into both the US-DE_service_agreement_20260201_9eeeba37 (Document 2) and the US-NY_nda_20260201_a76532f6 (Document 1).\n\nFor licensing software, Document 2's Section 2.3 mentions reimbursement for \"software licenses\" as part of reasonable expenses [Document 2]. However, it does not specify a license fee.\n\nFor consulting services, Document 2 outlines the payment structure in Section 2.1: Senior Consultant at $250 per hour, Consultant at $175 per hour, and Data Analyst at $125 per hour [Document 4].\n\nTo protect confidential information, Document 1's Section 4 explicitly states that no license or rights are granted to the Receiving Party for any intellectual property of the Disclosing Party, and all Confidential Information remains the sole property of the Disclosing Party [Document 1]. Additionally, Document 3 outlines the protection measures in Section 2.2: the Receiving Party shall use reasonable care to protect Confidential Information [Document 3].\n\nThe total initial cost for consulting services would depend on the number of hours worked by each type of consultant and the expenses incurred. However, without specific information on the scope of work or the consultants' hours, we cannot calculate an exact total.\n\nThis combination of agreements does not include a separate license agreement for software licensing.",
+      "confidence": 0.7384486211154893,
+      "citations_count": 5,
+      "retrieval_time_ms": 57.701,
+      "generation_time_ms": 120050.02500000001,
+      "answer_length": 1446
+    },
+    {
+      "question": "What are the key differences between the confidentiality obligations in the NDA versus the software license agreement?",
+      "category": "Complex Reasoning",
+      "answer": "The key differences between the confidentiality obligations in the NDA (US-NY_nda_20260201_a76532f6) and the software license agreement (US-CA_software_license_20260201_d27edad7) are:\n\n1. The scope of confidential information: The NDA explicitly states that \"Nothing in this Agreement grants any license or rights to Receiving Party in or to any intellectual property of the Disclosing Party\" [Document 1], whereas the software license agreement does not make such a statement, implying that some form of license is granted.\n2. The prohibition on disclosure: The NDA prohibits disclosure to third parties without prior written consent [Document 2], while the software license agreement also requires confidentiality but does not specify any restrictions on disclosure to third parties.\n3. The purpose of confidentiality: The service agreement (US-DE_service_agreement_20260201_9eeeba37) mentions that confidential information may be used \"only for purposes of this Agreement\" [Document 4], which is not explicitly stated in the NDA or software license agreement.\n\nThese differences indicate varying levels of protection and restrictions on disclosure between the two agreements.",
+      "confidence": 0.7581584522543758,
+      "citations_count": 5,
+      "retrieval_time_ms": 53.574,
+      "generation_time_ms": 92050.308,
+      "answer_length": 1178
+    },
+    {
+      "question": "Explain the intellectual property ownership structure across all three agreements - who owns what?",
+      "category": "Complex Reasoning",
+      "answer": "The Licensor retains ownership of all rights, title, and interest in the Software, including all intellectual property rights (Section 3.1 of US-CA_software_license_20260201_d27edad7 [Document 3]). This is consistent across multiple agreements, as Section 4 of US-NY_nda_20260201_a76532f6 [Document 4] states that no license or rights are granted to the Receiving Party in any intellectual property of the Disclosing Party.",
+      "confidence": 0.8051398186822938,
+      "citations_count": 5,
+      "retrieval_time_ms": 48.982,
+      "generation_time_ms": 64179.128000000004,
+      "answer_length": 423
+    },
+    {
+      "question": "What specific restrictions are placed on the software licensee?",
+      "category": "Specific Clause Extraction",
+      "answer": "The software licensee is restricted from:\n\n* Reverse engineering, decompiling, or disassembling the Software [Document 2]\n* Modifying, adapting, or creating derivative works [Document 2]\n* Sublicensing, renting, leasing, or transferring the Software [Document 2]\n* Removing any proprietary notices [Document 2]\n\nAdditionally, the license is restricted to the number of concurrent users specified in the Order Form [Document 1].",
+      "confidence": 0.7292991429064689,
+      "citations_count": 5,
+      "retrieval_time_ms": 28.877,
+      "generation_time_ms": 70855.23499999999,
+      "answer_length": 427
+    },
+    {
+      "question": "List all the exclusions from confidential information defined in the NDA.",
+      "category": "Specific Clause Extraction",
+      "answer": "The exclusions from confidential information are:\n\n(a) Information that is publicly available through no breach of this Agreement [Document 1].\n(b) Information that was rightfully in Receiving Party's possession prior to disclosure [Document 1].\n(c) Information independently developed by Receiving Party without use of Confidential Information [Document 1].\n(d) Information rightfully obtained from a third party without restriction [Document 1].\n\nThese exclusions are explicitly listed in Section 1.2 of the NDA [Document 1].",
+      "confidence": 0.7386683357669117,
+      "citations_count": 5,
+      "retrieval_time_ms": 44.416,
+      "generation_time_ms": 66529.822,
+      "answer_length": 527
+    },
+    {
+      "question": "What happens to work product created under the service agreement?",
+      "category": "Specific Clause Extraction",
+      "answer": "According to Section 3.1 of the US-DE_service_agreement_20260201_9eeeba37, all work product, deliverables, and inventions created by Consultant in performing the services shall be the exclusive property of Client and considered \"works made for hire\" [Document 1].",
+      "confidence": 0.6678961781213724,
+      "citations_count": 5,
+      "retrieval_time_ms": 30.683,
+      "generation_time_ms": 62152.67999999999,
+      "answer_length": 263
+    },
+    {
+      "question": "What is the maximum liability cap in each agreement and how are they calculated?",
+      "category": "Liability and Risk",
+      "answer": "The maximum liability caps in each agreement are as follows:\n\n* In the US-DE_service_agreement_20260201_9eeeba37 (Documents 1 and 3), Consultant's total liability shall not exceed the fees paid by Client in the six months preceding the claim [Document 1].\n* In the US-CA_software_license_20260201_d27edad7 (Document 2), Licensor's total liability shall not exceed the fees paid by Licensee in the 12 months preceding the claim [Document 2].\n\nNote that there is no explicit mention of a maximum liability cap in Document 4, which discusses the term of the agreement.",
+      "confidence": 0.7568910985583617,
+      "citations_count": 5,
+      "retrieval_time_ms": 38.561,
+      "generation_time_ms": 77589.951,
+      "answer_length": 565
+    },
+    {
+      "question": "What types of damages are explicitly excluded across the agreements?",
+      "category": "Liability and Risk",
+      "answer": "Indirect, incidental, special, or consequential damages are explicitly excluded across the agreements.\n\n[Document 3] states that \"IN NO EVENT SHALL LICENSOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES...\" [US-CA_software_license_20260201_d27edad7]\n\nSimilarly, [Document 4] states that \"NEITHER PARTY SHALL BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES.\" [US-DE_service_agreement_20260201_9eeeba37]\n\nThese provisions are consistent across the agreements, indicating a clear intent to limit liability for such damages.",
+      "confidence": 0.7760536518794032,
+      "citations_count": 5,
+      "retrieval_time_ms": 29.214,
+      "generation_time_ms": 81465.355,
+      "answer_length": 570
+    },
+    {
+      "question": "What are the indemnification obligations in the service agreement?",
+      "category": "Liability and Risk",
+      "answer": "The receiving party is not mentioned as having any indemnification obligations in the provided excerpts. However, both parties have indemnification obligations in the service agreement.\n\nThe Consultant shall indemnify and hold harmless Client from any claims arising from Consultant's negligence, willful misconduct, or breach of this Agreement [Document 5].\n\nClient shall indemnify Consultant from claims arising from Client's use of deliverables in a manner not authorized by this Agreement or applicable law [Document 3].",
+      "confidence": 0.45713719644822104,
+      "citations_count": 5,
+      "retrieval_time_ms": 38.422,
+      "generation_time_ms": 57311.824,
+      "answer_length": 524
+    },
+    {
+      "question": "What happens if someone wants to modify the software?",
+      "category": "Edge Cases",
+      "answer": "According to Section 1.3 of Document 2 (US-CA_software_license_20260201_d27edad7), Licensee shall not \"modify, adapt, or create derivative works\" of the Software. This is a clear restriction on modifying the software. [Document 2]",
+      "confidence": 0.7514904641019553,
+      "citations_count": 5,
+      "retrieval_time_ms": 34.484,
+      "generation_time_ms": 59867.619,
+      "answer_length": 230
+    },
+    {
+      "question": "Can confidential information be shared with employees? Under what conditions?",
+      "category": "Edge Cases",
+      "answer": "Confidential information shall not be disclosed to third parties without prior written consent [Document 2]. However, there is no specific mention of sharing confidential information with employees in any of the provided documents.\n\nIt can be inferred that employees are considered \"third parties\" and therefore would require prior written consent for access to confidential information. However, this is an interpretation based on the absence of explicit language regarding employee access.",
+      "confidence": 0.8929581646946358,
+      "citations_count": 5,
+      "retrieval_time_ms": 25.255,
+      "generation_time_ms": 59523.738000000005,
+      "answer_length": 491
+    },
+    {
+      "question": "What is the process for changing the scope of consulting services?",
+      "category": "Edge Cases",
+      "answer": "According to Document 2 (Section 1.3), any changes to the scope of services must be documented in a written change order signed by both parties. Additionally, [Document 2] states that \"Additional fees may apply for scope changes.\"",
+      "confidence": 0.7316002811704773,
+      "citations_count": 5,
+      "retrieval_time_ms": 29.82,
+      "generation_time_ms": 57732.417,
+      "answer_length": 230
+    },
+    {
+      "question": "What is the recommended cloud infrastructure for deploying this software?",
+      "category": "Out of Scope",
+      "answer": "This information is not in the provided documents.",
+      "confidence": 0.4296905677889649,
+      "citations_count": 5,
+      "retrieval_time_ms": 27.416,
+      "generation_time_ms": 50893.130999999994,
+      "answer_length": 50
+    },
+    {
+      "question": "How should I negotiate a better hourly rate for consultants?",
+      "category": "Out of Scope",
+      "answer": "Based on [Document 2], the current hourly rates are as follows:\n\n* Senior Consultant: $250 per hour\n* Consultant: $175 per hour\n* Data Analyst: $125 per hour\n\nTo negotiate a better hourly rate for consultants, you may want to consider starting with the higher end of these rates, specifically the $250 per hour rate for Senior Consultants. This could be a strong bargaining point in negotiations.\n\nAdditionally, it's worth noting that [Document 4] includes a warranty disclaimer that Consultant makes no warranties, express or implied, including those related to merchantability or fitness for purpose. While this may not directly impact hourly rates, it does highlight the importance of clearly defining expectations and responsibilities in any agreement related to consultant services.\n\nIt's also worth considering that the license agreements in [Document 3] and [Document 5] do not appear to be relevant to negotiations around consultant hourly rates.",
+      "confidence": 0.735154739283518,
+      "citations_count": 5,
+      "retrieval_time_ms": 37.775999999999996,
+      "generation_time_ms": 80118.736,
+      "answer_length": 954
+    },
+    {
+      "question": "What are the latest data privacy regulations in California?",
+      "category": "Out of Scope",
+      "answer": "This information is not in the provided documents.",
+      "confidence": 0.4859767219124232,
+      "citations_count": 5,
+      "retrieval_time_ms": 25.489,
+      "generation_time_ms": 43976.889,
+      "answer_length": 50
+    }
+  ],
+  "notes": "Improved confidence calculation: 40% retrieval + 40% answer quality + 20% citation quality"
+}

@@ -5,9 +5,10 @@ Combines hybrid retrieval with LLM generation for question answering.
 
 import logging
 import re
+import hashlib
 from typing import List, Optional, Dict, Any
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from src.generation.llm_client import get_llm_client, LLMResponse
 from src.retrieval.retriever import HybridRetriever, SearchResult
@@ -47,9 +48,13 @@ class Answer:
 
 class AnswerGenerator:
     """
-    RAG-based answer generator.
+    RAG-based answer generator with caching and speed optimizations.
     Uses hybrid retrieval + LLM for grounded question answering.
     """
+    
+    # Simple in-memory cache for repeated questions (TTL: 1 hour)
+    _answer_cache: Dict[str, tuple[Answer, datetime]] = {}
+    _cache_ttl_seconds = 3600
     
     def __init__(
         self,
@@ -59,7 +64,8 @@ class AnswerGenerator:
         retrieval_top_k: int = 5,
         enable_reranking: bool = False,
         temperature: float = 0.3,
-        max_tokens: int = 1024
+        max_tokens: int = 1024,
+        enable_cache: bool = True
     ):
         """
         Initialize answer generator.
@@ -72,6 +78,7 @@ class AnswerGenerator:
             enable_reranking: Whether to use cross-encoder reranking
             temperature: LLM temperature for generation
             max_tokens: Maximum tokens in response
+            enable_cache: Whether to cache answers for repeated questions
         """
         self.llm_client = get_llm_client(provider=llm_provider, model=llm_model)
         self.retriever = HybridRetriever(alpha=retrieval_alpha, enable_reranking=enable_reranking)
@@ -79,16 +86,46 @@ class AnswerGenerator:
         self.enable_reranking = enable_reranking
         self.temperature = temperature
         self.max_tokens = max_tokens
+        self.enable_cache = enable_cache
         
         logger.info(
             f"Initialized AnswerGenerator with {self.llm_client.model_name} "
-            f"(alpha={retrieval_alpha}, top_k={retrieval_top_k}, reranking={enable_reranking})"
+            f"(provider={self.llm_client.provider}, alpha={retrieval_alpha}, "
+            f"top_k={retrieval_top_k}, reranking={enable_reranking}, cache={enable_cache})"
         )
     
     async def initialize_retrieval(self):
         """Initialize BM25 index for retrieval."""
         await self.retriever.initialize_bm25()
         logger.info("Retrieval system initialized")
+    
+    @staticmethod
+    def _get_cache_key(question: str, filters: Optional[Dict] = None) -> str:
+        """Generate cache key from question and filters."""
+        cache_data = f"{question.strip().lower()}|{str(filters or {})}"
+        return hashlib.md5(cache_data.encode()).hexdigest()
+    
+    def _get_cached_answer(self, cache_key: str) -> Optional[Answer]:
+        """Get answer from cache if valid and not expired."""
+        if not self.enable_cache or cache_key not in self._answer_cache:
+            return None
+        
+        answer, timestamp = self._answer_cache[cache_key]
+        age_seconds = (datetime.now() - timestamp).total_seconds()
+        
+        if age_seconds > self._cache_ttl_seconds:
+            # Cache expired
+            del self._answer_cache[cache_key]
+            return None
+        
+        logger.info(f"Cache HIT: {cache_key[:8]}... (age: {age_seconds:.0f}s)")
+        return answer
+    
+    def _cache_answer(self, cache_key: str, answer: Answer):
+        """Store answer in cache."""
+        if self.enable_cache:
+            self._answer_cache[cache_key] = (answer, datetime.now())
+            logger.debug(f"Cached answer: {cache_key[:8]}... (cache size: {len(self._answer_cache)})")
     
     def _build_rag_prompt(
         self,
@@ -117,31 +154,25 @@ class AnswerGenerator:
         
         contexts_text = "\n".join(context_parts)
         
-        # System prompt for legal RAG - optimized for directness
-        system_prompt = """You are a legal document assistant. Answer questions directly using ONLY the provided documents.
+        # System prompt for legal RAG - optimized for speed and directness
+        system_prompt = """Legal document assistant. Answer directly using ONLY provided documents.
 
-CRITICAL RULES:
-1. Answer directly - avoid phrases like "based on the provided documents", "according to the excerpts"
-2. State facts confidently when clearly present in the documents
-3. Use [Document N] citations but integrate them naturally
-4. Only express uncertainty if information is truly missing or ambiguous
-5. Be concise - avoid unnecessary hedging or verbose explanations
-6. Quote exact text for specific clauses, amounts, dates, or terms
-7. If information is not in the documents, state clearly: "This information is not in the provided documents"
+RULES:
+1. Answer directly, confidently - no hedging phrases
+2. Cite sources: [Document N]
+3. Quote exact text for amounts, dates, terms
+4. If info missing: "Not in provided documents"
+5. Be concise
 
-ANSWER STYLE:
-- Direct and confident for clear facts
-- Concise without sacrificing accuracy  
-- Professional legal tone without being overly cautious
-- Natural citations (e.g., "The license fee is $50,000 [Document 1]" not "According to Document 1, the license fee appears to be $50,000")"""
+STYLE: Direct, professional, natural citations."""
 
-        # User prompt with context and question - streamlined
-        user_prompt = f"""DOCUMENT EXCERPTS:
+        # User prompt - minimal tokens
+        user_prompt = f"""DOCUMENTS:
 {contexts_text}
 
-QUESTION: {question}
+Q: {question}
 
-Provide a direct, confident answer using the documents above. Cite sources with [Document N] notation."""
+A (with [Document N] citations):"""
 
         return system_prompt, user_prompt
     
@@ -153,6 +184,11 @@ Provide a direct, confident answer using the documents above. Cite sources with 
         """
         Calculate confidence score for generated answer.
         
+        Uses weighted approach:
+        - 40% retrieval quality (how relevant were retrieved chunks)
+        - 40% answer quality (directness, confidence, lack of hedging)
+        - 20% citation quality (multiple sources, specific sections)
+        
         Args:
             contexts: Retrieved contexts
             llm_response: LLM response
@@ -163,7 +199,7 @@ Provide a direct, confident answer using the documents above. Cite sources with 
         if not contexts:
             return 0.0
         
-        # Get retrieval scores and normalize if using reranker
+        # === 1. RETRIEVAL QUALITY (40%) ===
         scores = [ctx.score for ctx in contexts]
         
         if self.enable_reranking:
@@ -181,7 +217,13 @@ Provide a direct, confident answer using the documents above. Cite sources with 
             # Hybrid scores are already 0-1
             avg_retrieval_score = sum(scores) / len(scores)
         
-        # Check if LLM indicated uncertainty (updated for new prompt style)
+        retrieval_quality = avg_retrieval_score * 0.4
+        
+        # === 2. ANSWER QUALITY (40%) ===
+        response_lower = llm_response.text.lower()
+        response_text = llm_response.text
+        
+        # 2a. Check for uncertainty/refusal (strong penalty)
         uncertainty_phrases = [
             "not in the provided documents",
             "not in the documents",
@@ -190,19 +232,52 @@ Provide a direct, confident answer using the documents above. Cite sources with 
             "not found",
             "not mentioned",
             "does not contain",
-            "unclear",
-            "ambiguous"
+            "insufficient information"
         ]
-        
-        response_lower = llm_response.text.lower()
         has_uncertainty = any(phrase in response_lower for phrase in uncertainty_phrases)
         
-        # Adjust confidence based on uncertainty
-        confidence = avg_retrieval_score
-        if has_uncertainty:
-            confidence *= 0.5
+        # 2b. Check for hedging language (moderate penalty)
+        hedging_phrases = [
+            "may be", "might be", "could be", "possibly", "perhaps",
+            "it seems", "appears to", "likely", "probably", "suggests that",
+            "it is unclear", "ambiguous", "uncertain"
+        ]
+        hedging_count = sum(1 for phrase in hedging_phrases if phrase in response_lower)
         
-        return min(confidence, 1.0)
+        # 2c. Check for direct, confident language (bonus)
+        direct_indicators = [
+            response_text.strip().endswith('.') and not response_text.strip().endswith('?'),
+            len(response_text.split()) >= 10,  # Substantive answer
+            bool(re.search(r'\[Document \d+\]', response_text)),  # Has citations
+        ]
+        directness_bonus = sum(direct_indicators) / len(direct_indicators)
+        
+        # 2d. Calculate answer quality score
+        if has_uncertainty:
+            answer_quality = 0.1  # Very low confidence for refusals
+        else:
+            # Start at 0.8 (good baseline), penalize hedging, add directness bonus
+            base_quality = 0.8
+            hedging_penalty = min(hedging_count * 0.1, 0.4)  # Max -0.4 for excessive hedging
+            answer_quality_raw = base_quality - hedging_penalty + (directness_bonus * 0.2)
+            answer_quality = max(0.0, min(1.0, answer_quality_raw)) * 0.4
+        
+        # === 3. CITATION QUALITY (20%) ===
+        # 3a. Multiple sources (better than single source)
+        unique_sources = len(set(ctx.source_doc for ctx in contexts))
+        source_diversity = min(unique_sources / 3, 1.0)  # Optimal is 3+ sources
+        
+        # 3b. Section specificity (has section info vs generic)
+        sections_with_info = sum(1 for ctx in contexts if ctx.section)
+        section_specificity = sections_with_info / len(contexts)
+        
+        # 3c. Calculate citation quality
+        citation_quality = ((source_diversity * 0.6) + (section_specificity * 0.4)) * 0.2
+        
+        # === FINAL CONFIDENCE SCORE ===
+        total_confidence = retrieval_quality + answer_quality + citation_quality
+        
+        return min(total_confidence, 1.0)
     
     def _create_citations(self, contexts: List[SearchResult]) -> List[Citation]:
         """Convert search results to citations with numbering."""
@@ -258,7 +333,7 @@ Provide a direct, confident answer using the documents above. Cite sources with 
         include_context: bool = True
     ) -> Answer:
         """
-        Generate answer for a question using RAG.
+        Generate answer for a question using RAG with caching.
         
         Args:
             question: User question
@@ -268,6 +343,12 @@ Provide a direct, confident answer using the documents above. Cite sources with 
         Returns:
             Answer with citations and metadata
         """
+        # Check cache first
+        cache_key = self._get_cache_key(question, filters)
+        cached_answer = self._get_cached_answer(cache_key)
+        if cached_answer:
+            return cached_answer
+        
         start_time = datetime.now()
         
         # Step 1: Retrieve relevant chunks
@@ -289,37 +370,57 @@ Provide a direct, confident answer using the documents above. Cite sources with 
         
         # Handle no results
         if not contexts:
-            return Answer(
+            answer = Answer(
                 question=question,
                 answer="I couldn't find any relevant information in the documents to answer this question.",
                 answer_html="<p>I couldn't find any relevant information in the documents to answer this question.</p>",
                 citations=[],
                 confidence=0.0,
                 model=self.llm_client.model_name,
-                provider="gemini",
+                provider=self.llm_client.provider,
                 retrieval_time_ms=retrieval_time_ms,
                 generation_time_ms=0,
                 total_chunks_retrieved=0
             )
+            self._cache_answer(cache_key, answer)
+            return answer
         
-        # Step 2: Build prompt
+        # Step 2: Build prompt (optimized for speed)
         system_prompt, user_prompt = self._build_rag_prompt(question, contexts)
         
-        # Step 3: Generate answer
+        # Step 3: Generate answer with timeout
         generation_start = datetime.now()
         
-        llm_response = await self.llm_client.generate(
-            prompt=user_prompt,
-            system_prompt=system_prompt,
-            temperature=self.temperature,
-            max_tokens=self.max_tokens
-        )
+        try:
+            llm_response = await self.llm_client.generate(
+                prompt=user_prompt,
+                system_prompt=system_prompt,
+                temperature=self.temperature,
+                max_tokens=self.max_tokens,
+                timeout=settings.llm_timeout_seconds
+            )
+        except TimeoutError as e:
+            logger.error(f"LLM generation timeout: {e}")
+            # Return partial answer with low confidence (don't cache)
+            return Answer(
+                question=question,
+                answer="Generation timed out. Please try again or simplify the question.",
+                answer_html="<p>Generation timed out. Please try again or simplify the question.</p>",
+                citations=[],
+                confidence=0.0,
+                model=self.llm_client.model_name,
+                provider=self.llm_client.provider,
+                retrieval_time_ms=retrieval_time_ms,
+                generation_time_ms=(datetime.now() - generation_start).total_seconds() * 1000,
+                total_chunks_retrieved=len(contexts),
+                metadata={"error": "timeout"}
+            )
         
         generation_time_ms = (datetime.now() - generation_start).total_seconds() * 1000
         
         logger.info(
             f"Generated answer in {generation_time_ms:.1f}ms "
-            f"({llm_response.completion_tokens} tokens)"
+            f"({llm_response.completion_tokens} tokens, {self.llm_client.provider})"
         )
         
         # Step 4: Calculate confidence and create citations
@@ -331,7 +432,7 @@ Provide a direct, confident answer using the documents above. Cite sources with 
         
         total_time_ms = (datetime.now() - start_time).total_seconds() * 1000
         
-        return Answer(
+        answer = Answer(
             question=question,
             answer=llm_response.text,
             answer_html=answer_html,
@@ -347,6 +448,12 @@ Provide a direct, confident answer using the documents above. Cite sources with 
             metadata={
                 "total_time_ms": total_time_ms,
                 "retrieval_alpha": self.retriever.alpha,
-                "llm_metadata": llm_response.metadata
+                "llm_metadata": llm_response.metadata,
+                "cached": False
             }
         )
+        
+        # Cache the answer
+        self._cache_answer(cache_key, answer)
+        
+        return answer

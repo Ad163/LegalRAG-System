@@ -424,6 +424,30 @@ TEST_QUESTIONS = [
             "How should I negotiate a better hourly rate for consultants?",
             "What are the latest data privacy regulations in California?"
         ]
+    },
+    {
+        "category": "Time-Based Questions",
+        "questions": [
+            "What are all the time-related deadlines mentioned in the software license agreement (payment, warranty, termination)?",
+            "How much time does each agreement allow for curing a material breach before termination?",
+            "What is the longest and shortest notice period required across all three agreements?"
+        ]
+    },
+    {
+        "category": "Payment Terms",
+        "questions": [
+            "What payment terms and schedules are specified in the software license agreement?",
+            "What are the late payment penalties mentioned across all agreements?",
+            "Calculate the total annual cost if a client purchased the software license with maintenance and 500 hours of senior consulting services."
+        ]
+    },
+    {
+        "category": "Amendments and Changes",
+        "questions": [
+            "How can the software license agreement be amended or modified?",
+            "What is the process for changing the scope of work in the service agreement?",
+            "Are there any provisions that allow unilateral changes to any of the agreements?"
+        ]
     }
 ]
 
