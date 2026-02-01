@@ -138,7 +138,7 @@ Fixes #123
 
 - **Open an issue**: For technical questions
 - **Discussions**: For design discussions
-- **Email**: For sensitive topics
+- **Email**: johnsavilesh@gmail.com (for sensitive topics)
 
 ## License
 

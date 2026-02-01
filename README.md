@@ -232,7 +232,7 @@ Contributions welcome! This project is built to production standards but is acti
 
 This project is open source under MIT license. Companies are welcome to use it in production.
 
-**If you're using this commercially**, I'd love to hear about your use case. For custom implementations or consulting: [your email/LinkedIn]
+**If you're using this commercially**, I'd love to hear about your use case. For custom implementations or consulting: [https://linkedin.com/in/saviour-henry-b35a7a166](https://linkedin.com/in/saviour-henry-b35a7a166)
 
 ---
 
@@ -254,8 +254,8 @@ Built with insights from:
 ## Contact
 
 **Building in public.** Follow the journey:
-- LinkedIn: [Your LinkedIn]
+- LinkedIn: [Saviour Henry](https://linkedin.com/in/saviour-henry-b35a7a166)
 - GitHub: [@Ad163](https://github.com/Ad163)
-- Email: Open for collaboration - DM on LinkedIn or open an issue
+- Email: johnsavilesh@gmail.com
 
 **Hiring?** I build production ML systems. Let's talk. 
