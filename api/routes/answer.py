@@ -9,7 +9,6 @@ from typing import Optional
 
 from api.schemas.answer_schemas import AnswerRequest, AnswerResponse, CitationSchema
 from src.generation.answer_generator import AnswerGenerator
-from src.utils.audit.audit_logger import log_api_request
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/answer", tags=["Answer Generation"])
@@ -73,7 +72,6 @@ async def initialize_answer_system():
     summary="Generate answer for question",
     description="Use RAG to generate grounded answers from legal documents with Gemini."
 )
-@log_api_request(endpoint="/answer")
 async def generate_answer(request: AnswerRequest):
     """
     Generate answer for a legal question using RAG.

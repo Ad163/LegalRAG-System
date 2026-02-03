@@ -170,38 +170,26 @@ POST /documents/upload
    - Integrated chunking pipeline
    - Auto-chunk on upload
 
-## What's Next (Future Enhancements)
+## Future Enhancements
 
-### TODO: Case Law Chunking Strategy
-```python
-class CaseChunker:
-    """
-    Structure-aware chunking for court opinions.
-    Sections: Facts → Issue → Holding → Reasoning
-    """
-    - Detect opinion structure
-    - Preserve citations
-    - Link related holdings
-```
+### Case Law Chunking Strategy
+Structure-aware chunking for court opinions with sections: Facts → Issue → Holding → Reasoning
+- Detect opinion structure
+- Preserve citations
+- Link related holdings
 
-### TODO: Statute Chunking Strategy
-```python
-class StatuteChunker:
-    """
-    Hierarchical chunking for legal codes.
-    Structure: Title → Chapter → Article → Section
-    """
-    - Parse statute hierarchy
-    - Maintain cross-references  
-    - Handle amendments
-```
+### Statute Chunking Strategy
+Hierarchical chunking for legal codes with structure: Title → Chapter → Article → Section
+- Parse statute hierarchy
+- Maintain cross-references  
+- Handle amendments
 
-### TODO: Advanced Features
-- [ ] Citation extraction and linking
-- [ ] Cross-reference dependency graph
-- [ ] Chunk overlap for context preservation
-- [ ] Semantic similarity clustering
-- [ ] Table of contents generation
+### Advanced Features
+- Citation extraction and linking
+- Cross-reference dependency graph
+- Chunk overlap for context preservation
+- Semantic similarity clustering
+- Table of contents generation
 
 ## Key Insights from Legal Dataset Research
 
@@ -214,12 +202,12 @@ Your research highlighted critical differences requiring different strategies:
 
 ### Court Cases  
 - **Structure**: Facts → Issue → Holding → Reasoning
-- **Chunking**: Opinion-based ⏳ TODO
+- **Chunking**: Opinion-based (planned)
 - **Preservation**: Citations and case references
 
 ### Statutes
 - **Structure**: Title → Chapter → Article → Section
-- **Chunking**: Hierarchical ⏳ TODO
+- **Chunking**: Hierarchical (planned)
 - **Preservation**: Section numbers and cross-refs
 
 ## Success Metrics

@@ -71,6 +71,22 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default=["*"], alias="CORS_ORIGINS")
     rate_limit_per_minute: int = Field(default=10, alias="RATE_LIMIT_PER_MINUTE")
     
+    # Rate Limiting Backend
+    rate_limiter_backend: str = Field(default="memory", alias="RATE_LIMITER_BACKEND")  # "memory" or "redis"
+    redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+    
+    # Authentication
+    jwt_secret_key: str = Field(default="change-me-in-production-use-openssl-rand-hex-32", alias="JWT_SECRET_KEY")
+    valid_api_keys: str = Field(default="", alias="VALID_API_KEYS")  # Comma-separated
+    
+    # Input Validation
+    max_question_length: int = Field(default=1000, alias="MAX_QUESTION_LENGTH")
+    max_filename_length: int = Field(default=255, alias="MAX_FILENAME_LENGTH")
+    
+    # Quotas
+    max_requests_per_day: int = Field(default=1000, alias="MAX_REQUESTS_PER_DAY")
+    max_cost_per_day_usd: float = Field(default=10.0, alias="MAX_COST_PER_DAY_USD")
+    
     @field_validator("log_level")
     @classmethod
     def validate_log_level(cls, v: str) -> str:

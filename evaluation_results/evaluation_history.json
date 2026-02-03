@@ -47,6 +47,22 @@
       "success_rate": "93.3%",
       "avg_confidence": 0.73,
       "notes": "Provider switching + caching + optimized prompts (120s timeout, 50% smaller prompts)"
+    },
+    {
+      "run_id": "run_20260203_150904_1f6ce4d5",
+      "timestamp": "2026-02-03T15:09:04.107180",
+      "config": {
+        "llm_provider": "ollama",
+        "llm_model": "llama3.1:8b",
+        "retrieval_alpha": 0.5,
+        "retrieval_top_k": 5,
+        "enable_reranking": false,
+        "temperature": 0.3,
+        "prompt_version": "v2_direct"
+      },
+      "success_rate": "96.7%",
+      "avg_confidence": 0.712,
+      "notes": ""
     }
   ]
 }
